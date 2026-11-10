@@ -26,7 +26,7 @@ bash scripts/e2e-test.sh --classroom
 
 本次端到端执行实际下单返回 201，两份单价 28 的菜品合计 56。缺少菜品时返回 404。菜单全部下线时返回带依赖说明的 503。
 
-![Feign 源码与实际调用](screenshots/01-feign.png)
+![PowerShell 中查看的 Feign 客户端源码](screenshots/01-feign.png)
 
 ## 负载均衡验证
 
