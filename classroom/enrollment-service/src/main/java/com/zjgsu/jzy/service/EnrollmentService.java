@@ -29,14 +29,14 @@ public class EnrollmentService {
      */
     @Transactional
     public Enrollment enroll(String studentId, String courseId) {
-        client.get("student-service", "/api/students/" + studentId);
-        client.get("course-service", "/api/courses/" + courseId);
+        client.checkStudent(studentId);
+        client.checkCourse(courseId);
         // 2. 检查是否已选同一门课
         if (enrollmentRepository.existsByStudentIdAndCourseId(studentId, courseId)) {
             throw new ConflictException("学生已选该课程: " + courseId);
         }
 
-        client.post("course-service", "/api/courses/" + courseId + "/reserve");
+        client.reserve(courseId);
         Enrollment enrollment = new Enrollment(
                 UUID.randomUUID().toString(),
                 studentId, courseId,
@@ -51,7 +51,7 @@ public class EnrollmentService {
     public void withdraw(String enrollmentId) {
         Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
                 .orElseThrow(() -> new NotFoundException("选课记录不存在: " + enrollmentId));
-        client.post("course-service", "/api/courses/" + enrollment.getCourseId() + "/release");
+        client.release(enrollment.getCourseId());
         enrollmentRepository.delete(enrollment);
     }
 

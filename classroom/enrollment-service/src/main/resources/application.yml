@@ -11,7 +11,23 @@ spring:
     open-in-view: false
     hibernate:
       ddl-auto: update
+  mvc:
+    problemdetails:
+      enabled: true
   cloud:
+    loadbalancer:
+      retry:
+        enabled: false
+      cache:
+        enabled: false
+      nacos:
+        enabled: false
+    openfeign:
+      client:
+        config:
+          default:
+            connectTimeout: ${SERVICE_CONNECT_TIMEOUT_MS:2000}
+            readTimeout: ${SERVICE_READ_TIMEOUT_MS:3000}
     nacos:
       discovery:
         server-addr: ${NACOS_SERVER_ADDR:localhost:8848}

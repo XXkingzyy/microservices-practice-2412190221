@@ -7,6 +7,10 @@ services:
     build:
       context: ./services/menu-service
       dockerfile: Dockerfile.runtime
+  menu-service-replica:
+    build:
+      context: ./services/menu-service
+      dockerfile: Dockerfile.runtime
   order-service:
     build:
       context: ./services/order-service

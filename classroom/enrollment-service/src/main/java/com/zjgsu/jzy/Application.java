@@ -1,3 +1,20 @@
 package com.zjgsu.jzy;
-@org.springframework.boot.autoconfigure.SpringBootApplication
-public class Application { public static void main(String[] args) { org.springframework.boot.SpringApplication.run(Application.class,args); }}
+
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cloud.openfeign.EnableFeignClients;
+import org.springframework.cloud.openfeign.clientconfig.HttpClient5FeignConfiguration.HttpClientBuilderCustomizer;
+import org.springframework.context.annotation.Bean;
+
+@SpringBootApplication
+@EnableFeignClients
+public class Application {
+    @Bean
+    HttpClientBuilderCustomizer disableTransportRetries() {
+        return builder -> builder.disableAutomaticRetries();
+    }
+
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
+    }
+}

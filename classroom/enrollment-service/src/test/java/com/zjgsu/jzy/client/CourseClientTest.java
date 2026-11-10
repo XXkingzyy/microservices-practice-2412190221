@@ -1,14 +1,35 @@
 package com.zjgsu.jzy.client;
+
+import feign.FeignException;
 import org.junit.jupiter.api.Test;
-import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.web.server.ResponseStatusException;
-import static org.assertj.core.api.Assertions.*;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
+
 class CourseClientTest {
- @Test void discoveryExceptionIs503() {
-  var discovery=mock(DiscoveryClient.class);
-  when(discovery.getInstances("student-service")).thenThrow(new IllegalStateException("discovery failed"));
-  assertThatThrownBy(()->new CourseClient(discovery).get("student-service","/api/students/s1"))
-   .isInstanceOfSatisfying(ResponseStatusException.class,e->assertThat(e.getStatusCode().value()).isEqualTo(503));
- }
+    private final CourseFeign courses = mock(CourseFeign.class);
+    private final StudentFeign students = mock(StudentFeign.class);
+    private final CourseClient client = new CourseClient(courses, students);
+
+    @Test
+    void delegatesBothSeatWrites() {
+        client.reserve("course-1");
+        client.release("course-1");
+        verify(courses).reserve("course-1");
+        verify(courses).release("course-1");
+    }
+
+    @Test
+    void failedSeatWriteIs503WithoutAnotherAttempt() {
+        var failure = mock(FeignException.class);
+        when(failure.status()).thenReturn(503);
+        doThrow(failure).when(courses).reserve("course-1");
+
+        assertThatThrownBy(() -> client.reserve("course-1"))
+                .isInstanceOfSatisfying(ResponseStatusException.class, error ->
+                        assertThat(error.getStatusCode().value()).isEqualTo(503));
+        verify(courses, times(1)).reserve("course-1");
+    }
 }

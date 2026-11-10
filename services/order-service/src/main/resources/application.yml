@@ -2,6 +2,19 @@ spring:
   application:
     name: order-service
   cloud:
+    loadbalancer:
+      retry:
+        enabled: false
+      cache:
+        enabled: false
+      nacos:
+        enabled: false
+    openfeign:
+      client:
+        config:
+          default:
+            connectTimeout: ${SERVICE_CONNECT_TIMEOUT_MS:2000}
+            readTimeout: ${SERVICE_READ_TIMEOUT_MS:3000}
     nacos:
       discovery:
         server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
@@ -20,11 +33,6 @@ spring:
 
 server:
   port: 8083
-
-service:
-  timeout:
-    connect-ms: ${SERVICE_CONNECT_TIMEOUT_MS:2000}
-    read-ms: ${SERVICE_READ_TIMEOUT_MS:3000}
 
 management:
   endpoints:

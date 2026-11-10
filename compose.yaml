@@ -62,7 +62,7 @@ services:
       - "127.0.0.1:8081:8081"
 
   # ---------- 菜单服务（8082 / menudb） ----------
-  menu-service:
+  menu-service: &menu
     build:
       context: ./services/menu-service
     depends_on:
@@ -73,10 +73,23 @@ services:
       DB_URL: jdbc:mysql://mysql:3306/menudb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USER: menu
       DB_PASSWORD: menu123
+      MENU_INSTANCE_ID: menu-a
     ports:
       - "127.0.0.1:8082:8082"
 
   # ---------- 订单服务（8083 / orderdb，跨服务调用 user/menu） ----------
+  menu-service-replica:
+    <<: *menu
+    profiles: [week08]
+    environment:
+      <<: *discovery
+      DB_URL: jdbc:mysql://mysql:3306/menudb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USER: menu
+      DB_PASSWORD: menu123
+      MENU_INSTANCE_ID: menu-b
+    ports:
+      - "127.0.0.1:8182:8082"
+
   order-service:
     build:
       context: ./services/order-service
