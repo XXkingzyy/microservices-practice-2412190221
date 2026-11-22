@@ -1,0 +1,39 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: user-service
+              uri: ${USER_SERVICE_URL:http://user-service:8081}
+              predicates:
+                - Path=/api/auth/login,/api/customers,/api/customers/**
+            - id: menu-service
+              uri: ${MENU_SERVICE_URL:http://menu-service:8082}
+              predicates:
+                - Path=/api/dishes,/api/dishes/**
+            - id: order-service
+              uri: ${ORDER_SERVICE_URL:http://order-service:8083}
+              predicates:
+                - Path=/api/orders,/api/orders/**
+            - id: student-service
+              uri: ${STUDENT_SERVICE_URL:http://student-service:8091}
+              predicates:
+                - Path=/api/students,/api/students/**
+            - id: course-service
+              uri: ${COURSE_SERVICE_URL:http://course-service:8092}
+              predicates:
+                - Path=/api/courses,/api/courses/{id}
+            - id: enrollment-service
+              uri: ${ENROLLMENT_SERVICE_URL:http://enrollment-service:8093}
+              predicates:
+                - Path=/api/enrollments,/api/enrollments/**
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

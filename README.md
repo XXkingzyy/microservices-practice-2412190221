@@ -1,4 +1,4 @@
-> 第 07 周入口：[实施与验证说明](docs/homework/week-07/index.md)。当前默认 Compose 为 Nacos + MySQL + 三个订餐服务；下文历史周次的启动说明请按对应记录阅读。
+> 当前部署从[第 09 周网关启动说明](#第-09-周api-网关与-jwt)开始。第 07 周记录见[实施与验证说明](docs/homework/week-07/index.md)；其余历史命令对应当周版本。
 
 ## 第 07 周启动与测试
 
@@ -399,3 +399,13 @@ flowchart TD
 | Docker Compose | v5.5.1 |
 
 > 每周作业详情见 [docs/homework/](docs/homework/) 对应目录。
+## 第 09 周：API 网关与 JWT
+
+项目统一入口为 `http://127.0.0.1:8080`，健康检查为 `GET /actuator/health`。在本地 `.env` 中补齐 `.env.example` 的三个新变量后启动 `docker compose up -d --build`；选课服务用 `docker compose --profile classroom up -d --build`。
+
+| 测试账号 | 角色 | 密码来源 |
+| --- | --- | --- |
+| `demo-user` | USER，普通接口 | 本地 `AUTH_USER_PASSWORD` |
+| `demo-admin` | ADMIN，可新增菜品 | 本地 `AUTH_ADMIN_PASSWORD` |
+
+登录端点为 `POST /api/auth/login`。将两项密码设为脚本环境变量后执行 `bash scripts/auth-test.sh`。详见[第 09 周实验记录](docs/homework/week-09/index.md)和[安全设计](docs/security.md)。

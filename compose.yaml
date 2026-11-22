@@ -14,6 +14,23 @@ x-discovery: &discovery
   NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
 
 services:
+  gateway-service:
+    build: ./services/gateway-service
+    depends_on:
+      - user-service
+      - menu-service
+      - order-service
+    environment:
+      APP_AUTH_JWT_SECRET: ${APP_AUTH_JWT_SECRET:?Set a private Base64 JWT secret}
+      USER_SERVICE_URL: http://user-service:8081
+      MENU_SERVICE_URL: http://menu-service:8082
+      ORDER_SERVICE_URL: http://order-service:8083
+      STUDENT_SERVICE_URL: http://student-service:8091
+      COURSE_SERVICE_URL: http://course-service:8092
+      ENROLLMENT_SERVICE_URL: http://enrollment-service:8093
+    ports:
+      - "127.0.0.1:8080:8080"
+
   nacos:
     image: nacos/nacos-server:v3.2.4
     environment:
@@ -58,8 +75,11 @@ services:
       DB_URL: jdbc:mysql://mysql:3306/userdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USER: user
       DB_PASSWORD: user123
-    ports:
-      - "127.0.0.1:8081:8081"
+      APP_AUTH_ENABLED: "true"
+      APP_AUTH_JWT_SECRET: ${APP_AUTH_JWT_SECRET:?Set a private Base64 JWT secret}
+      APP_AUTH_USER_PASSWORD: ${AUTH_USER_PASSWORD:?Set the demo user password}
+      APP_AUTH_ADMIN_PASSWORD: ${AUTH_ADMIN_PASSWORD:?Set the demo admin password}
+    expose: ["8081"]
 
   # ---------- 菜单服务（8082 / menudb） ----------
   menu-service: &menu
@@ -74,8 +94,8 @@ services:
       DB_USER: menu
       DB_PASSWORD: menu123
       MENU_INSTANCE_ID: menu-a
-    ports:
-      - "127.0.0.1:8082:8082"
+      REQUIRE_GATEWAY_ADMIN: "true"
+    expose: ["8082"]
 
   # ---------- 订单服务（8083 / orderdb，跨服务调用 user/menu） ----------
   menu-service-replica:
@@ -87,8 +107,7 @@ services:
       DB_USER: menu
       DB_PASSWORD: menu123
       MENU_INSTANCE_ID: menu-b
-    ports:
-      - "127.0.0.1:8182:8082"
+      REQUIRE_GATEWAY_ADMIN: "true"
 
   order-service:
     build:
@@ -102,8 +121,7 @@ services:
       DB_USER: order_user
       DB_PASSWORD: order123
       # 跨服务调用通过 Compose 服务名访问，不使用 localhost
-    ports:
-      - "127.0.0.1:8083:8083"
+    expose: ["8083"]
 
   student-service:
     profiles: [classroom]
@@ -111,7 +129,7 @@ services:
     environment:
       <<: *discovery
       NACOS_GROUP: COURSE_GROUP
-    ports: ["127.0.0.1:8091:8091"]
+    expose: ["8091"]
     volumes: ["student-service-data:/app/data"]
 
   course-service:
@@ -120,7 +138,7 @@ services:
     environment:
       <<: *discovery
       NACOS_GROUP: COURSE_GROUP
-    ports: ["127.0.0.1:8092:8092"]
+    expose: ["8092"]
     volumes: ["course-service-data:/app/data"]
 
   enrollment-service:
@@ -129,7 +147,7 @@ services:
     environment:
       <<: *discovery
       NACOS_GROUP: COURSE_GROUP
-    ports: ["127.0.0.1:8093:8093"]
+    expose: ["8093"]
     volumes: ["enrollment-service-data:/app/data"]
 
 # 命名数据卷：容器重建后 MySQL 数据仍保留

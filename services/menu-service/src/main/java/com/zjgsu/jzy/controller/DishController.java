@@ -6,7 +6,9 @@ import com.zjgsu.jzy.service.DishService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.List;
@@ -22,17 +24,24 @@ public class DishController {
     private final DishService dishService;
 
     private final String instanceId;
+    private final boolean requireGatewayAdmin;
 
     public DishController(DishService dishService,
-                          @Value("${MENU_INSTANCE_ID:${HOSTNAME:menu-local}}") String instanceId) {
+                          @Value("${MENU_INSTANCE_ID:${HOSTNAME:menu-local}}") String instanceId,
+                          @Value("${REQUIRE_GATEWAY_ADMIN:false}") boolean requireGatewayAdmin) {
         this.dishService = dishService;
         this.instanceId = instanceId;
+        this.requireGatewayAdmin = requireGatewayAdmin;
     }
 
     /** 新增菜品 → 201 */
     @PostMapping
     public ResponseEntity<Dish> create(@Valid @RequestBody DishRequest req,
+                                       @RequestHeader(value = "X-User-Role", required = false) String role,
                                        UriComponentsBuilder uriBuilder) {
+        if (requireGatewayAdmin && !"ADMIN".equals(role)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
         Dish dish = dishService.create(req.name(), req.category(), req.price(), req.available());
         return ResponseEntity.created(uriBuilder.path("/api/dishes/{id}")
                 .buildAndExpand(dish.getId()).toUri()).body(dish);
