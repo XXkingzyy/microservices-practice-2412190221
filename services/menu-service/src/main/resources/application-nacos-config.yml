@@ -1,0 +1,17 @@
+spring:
+  config:
+    import:
+      - "nacos:common-mysql.yaml?group=FOOD_CONFIG&refreshEnabled=false"
+  cloud:
+    nacos:
+      config:
+        enabled: true
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:}
+        namespace: ${NACOS_CONFIG_NAMESPACE:dev}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

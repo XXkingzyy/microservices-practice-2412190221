@@ -13,6 +13,11 @@ x-discovery: &discovery
   NACOS_GROUP: PERSONAL_GROUP
   NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
 
+x-food-config: &food-config
+  <<: *discovery
+  SPRING_PROFILES_ACTIVE: ${FOOD_SPRING_PROFILES:-}
+  NACOS_CONFIG_NAMESPACE: ${FOOD_CONFIG_NAMESPACE:-dev}
+
 services:
   gateway-service:
     build: ./services/gateway-service
@@ -71,7 +76,7 @@ services:
       mysql:
         condition: service_healthy
     environment:
-      <<: *discovery
+      <<: *food-config
       DB_URL: jdbc:mysql://mysql:3306/userdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USER: user
       DB_PASSWORD: user123
@@ -89,7 +94,7 @@ services:
       mysql:
         condition: service_healthy
     environment:
-      <<: *discovery
+      <<: *food-config
       DB_URL: jdbc:mysql://mysql:3306/menudb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USER: menu
       DB_PASSWORD: menu123
@@ -102,7 +107,7 @@ services:
     <<: *menu
     profiles: [week08]
     environment:
-      <<: *discovery
+      <<: *food-config
       DB_URL: jdbc:mysql://mysql:3306/menudb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USER: menu
       DB_PASSWORD: menu123
@@ -116,7 +121,7 @@ services:
       mysql:
         condition: service_healthy
     environment:
-      <<: *discovery
+      <<: *food-config
       DB_URL: jdbc:mysql://mysql:3306/orderdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USER: order_user
       DB_PASSWORD: order123
@@ -147,6 +152,8 @@ services:
     environment:
       <<: *discovery
       NACOS_GROUP: COURSE_GROUP
+      SPRING_PROFILES_ACTIVE: ${CLASSROOM_SPRING_PROFILES:-}
+      NACOS_CONFIG_NAMESPACE: ${CLASSROOM_CONFIG_NAMESPACE:-public}
     expose: ["8093"]
     volumes: ["enrollment-service-data:/app/data"]
 

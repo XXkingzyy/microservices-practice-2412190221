@@ -8,7 +8,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 @FeignClient(name = "course-service")
 public interface CourseFeign {
     @GetMapping("/api/courses/{id}")
-    void checkCourse(@PathVariable("id") String id);
+    Capacity checkCourse(@PathVariable("id") String id);
+
+    record Capacity(int capacity, int enrolled) {}
 
     @PostMapping("/api/courses/{id}/reserve")
     void reserve(@PathVariable("id") String id);

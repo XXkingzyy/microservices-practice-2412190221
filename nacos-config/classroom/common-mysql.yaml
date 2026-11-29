@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    hikari:
+      maximum-pool-size: 6
+      minimum-idle: 1

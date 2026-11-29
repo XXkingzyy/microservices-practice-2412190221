@@ -1,0 +1,13 @@
+services:
+  user-service:
+    ports:
+      - "127.0.0.1:18081:8081"
+  menu-service:
+    ports:
+      - "127.0.0.1:18082:8082"
+  order-service:
+    ports:
+      - "127.0.0.1:18083:8083"
+  enrollment-service:
+    ports:
+      - "127.0.0.1:18093:8093"

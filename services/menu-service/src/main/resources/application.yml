@@ -3,6 +3,8 @@ spring:
     name: menu-service
   cloud:
     nacos:
+      config:
+        enabled: false
       discovery:
         server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
         username: ${NACOS_USERNAME:nacos}

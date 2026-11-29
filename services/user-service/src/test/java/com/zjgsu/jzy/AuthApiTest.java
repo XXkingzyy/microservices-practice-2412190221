@@ -1,6 +1,8 @@
 package com.zjgsu.jzy;
 
 import org.junit.jupiter.api.Test;
+import com.nimbusds.jwt.SignedJWT;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -15,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = {
     "app.auth.enabled=true",
     "app.auth.jwt-secret=YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXowMTIzNDU=",
+    "app.auth.jwt-ttl-seconds=600",
     "app.auth.user-password=test-only-user",
     "app.auth.admin-password=test-only-admin"
 })
@@ -25,12 +28,18 @@ class AuthApiTest {
     @Test
     void validCredentialsReturnBearerTokenAndRoleAndStoreOnlyHash() throws Exception {
         var mvc = MockMvcBuilders.webAppContextSetup(context).build();
-        mvc.perform(post("/api/auth/login").contentType("application/json")
+        var response = mvc.perform(post("/api/auth/login").contentType("application/json")
                 .content("""
                     {"username":"demo-user","password":"test-only-user"}
                     """))
             .andExpect(status().isOk()).andExpect(jsonPath("$.tokenType").value("Bearer"))
-            .andExpect(jsonPath("$.role").value("USER")).andExpect(jsonPath("$.accessToken").isNotEmpty());
+            .andExpect(jsonPath("$.role").value("USER"))
+            .andExpect(jsonPath("$.expiresIn").value(600))
+            .andReturn().getResponse().getContentAsString();
+        var token = new ObjectMapper().readTree(response).get("accessToken").asText();
+        var claims = SignedJWT.parse(token).getJWTClaimsSet();
+        assertThat(claims.getExpirationTime().toInstant().getEpochSecond()
+            - claims.getIssueTime().toInstant().getEpochSecond()).isEqualTo(600);
         mvc.perform(post("/api/auth/login").contentType("application/json")
                 .content("""
                     {"username":"demo-admin","password":"test-only-admin"}

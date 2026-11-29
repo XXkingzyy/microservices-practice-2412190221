@@ -25,6 +25,10 @@ public class CourseClient {
         call("course-service", "查询课程", () -> courses.checkCourse(id));
     }
 
+    public CourseFeign.Capacity capacity(String id) {
+        return courses.checkCourse(id);
+    }
+
     public void reserve(String id) {
         call("course-service", "占用名额", () -> courses.reserve(id));
     }

@@ -3,6 +3,8 @@ spring:
     discovery:
       enabled: false
     nacos:
+      config:
+        enabled: false
       discovery:
         enabled: false
         register-enabled: false

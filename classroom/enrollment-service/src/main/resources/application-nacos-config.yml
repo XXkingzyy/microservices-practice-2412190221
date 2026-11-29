@@ -1,0 +1,18 @@
+spring:
+  config:
+    import:
+      - "optional:nacos:common-mysql.yaml?group=DEFAULT_GROUP&refreshEnabled=false"
+      - "optional:nacos:enrollment-service-dev.yaml?group=DEFAULT_GROUP&refreshEnabled=true"
+  cloud:
+    nacos:
+      config:
+        enabled: true
+        server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
+        username: ${NACOS_USERNAME:nacos}
+        password: ${NACOS_PASSWORD:}
+        namespace: ${NACOS_CONFIG_NAMESPACE:public}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

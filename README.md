@@ -1,4 +1,10 @@
-> 当前部署从[第 09 周网关启动说明](#第-09-周api-网关与-jwt)开始。第 07 周记录见[实施与验证说明](docs/homework/week-07/index.md)；其余历史命令对应当周版本。
+> 当前的 Nacos Config 部署与验证见[作业 10](docs/homework/week-10/index.md)和[配置清单](docs/configuration.md)。第 09 周网关和历史作业的命令保留在下方。
+
+## 第 10 周本地环境变量
+
+在仓库根目录复制 `.env.example` 为 `.env`。设置自己的 MySQL root 密码、Nacos 管理员密码、Nacos 服务端身份键和值，以及两个不同的登录演示密码。JWT 签名密钥与 Nacos Token 分别使用至少 32 个随机字节并做 Base64 编码，例如各执行一次 `openssl rand -base64 32`。Compose 从本地 `.env` 读取这些值，Git 会忽略该文件。单独启动 Java 进程时，在所属 shell 中设置对应环境变量。
+
+`FOOD_SPRING_PROFILES=nacos-config` 启用订餐配置导入，`FOOD_CONFIG_NAMESPACE=dev` 选择开发环境，切换到测试环境时改成 `test` 后重新创建业务服务。先启动 Nacos 并初始化管理员，再上传配置样例和启动应用。课堂练习使用独立的 `CLASSROOM_SPRING_PROFILES` 和 `CLASSROOM_CONFIG_NAMESPACE`。
 
 ## 第 07 周启动与测试
 

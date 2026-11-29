@@ -1,0 +1,3 @@
+app:
+  auth:
+    jwt-ttl-seconds: 360

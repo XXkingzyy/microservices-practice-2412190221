@@ -6,6 +6,7 @@ import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import com.zjgsu.jzy.config.JwtLifetime;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -28,19 +29,20 @@ import java.util.Date;
 @RestController
 @ConditionalOnProperty(name = "app.auth.enabled", havingValue = "true")
 public class AuthController {
-    private static final long TTL_SECONDS = 900;
     private final BCryptPasswordEncoder bcrypt = new BCryptPasswordEncoder(12);
     private final String unknownHash = bcrypt.encode(java.util.UUID.randomUUID().toString());
     private final JdbcTemplate jdbc;
     private final MACSigner signer;
+    private final JwtLifetime jwtLifetime;
     private final String userPassword;
     private final String adminPassword;
 
-    public AuthController(JdbcTemplate jdbc,
+    public AuthController(JdbcTemplate jdbc, JwtLifetime jwtLifetime,
                           @Value("${app.auth.jwt-secret}") String secret,
                           @Value("${app.auth.user-password}") String userPassword,
                           @Value("${app.auth.admin-password}") String adminPassword) throws JOSEException {
         this.jdbc = jdbc;
+        this.jwtLifetime = jwtLifetime;
         this.signer = new MACSigner(Base64.getDecoder().decode(secret));
         this.userPassword = userPassword;
         this.adminPassword = adminPassword;
@@ -93,13 +95,14 @@ public class AuthController {
         }
 
         var now = Instant.now();
+        long ttlSeconds = jwtLifetime.seconds();
         var token = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), new JWTClaimsSet.Builder()
             .issuer("course-user-service").audience("course-gateway").subject(username)
-            .issueTime(Date.from(now)).expirationTime(Date.from(now.plusSeconds(TTL_SECONDS)))
+            .issueTime(Date.from(now)).expirationTime(Date.from(now.plusSeconds(ttlSeconds)))
             .claim("role", account.role()).build());
         token.sign(signer);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-            .body(new LoginResult(token.serialize(), "Bearer", TTL_SECONDS, account.role()));
+            .body(new LoginResult(token.serialize(), "Bearer", ttlSeconds, account.role()));
     }
 
     public record Credentials(String username, String password) {}

@@ -16,6 +16,8 @@ spring:
             connectTimeout: ${SERVICE_CONNECT_TIMEOUT_MS:2000}
             readTimeout: ${SERVICE_READ_TIMEOUT_MS:3000}
     nacos:
+      config:
+        enabled: false
       discovery:
         server-addr: ${NACOS_SERVER_ADDR:localhost:8848}
         username: ${NACOS_USERNAME:nacos}

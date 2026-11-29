@@ -1,10 +1,14 @@
 package com.zjgsu.jzy.service;
 
+import com.zjgsu.jzy.client.CourseClient;
+import com.zjgsu.jzy.config.EnrollmentSettings;
 import com.zjgsu.jzy.exception.ConflictException;
 import com.zjgsu.jzy.exception.NotFoundException;
 import com.zjgsu.jzy.model.Enrollment;
 import com.zjgsu.jzy.model.EnrollmentStatus;
 import com.zjgsu.jzy.repository.EnrollmentRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,11 +21,16 @@ import java.util.UUID;
  */
 @Service
 public class EnrollmentService {
+    private static final Logger log = LoggerFactory.getLogger(EnrollmentService.class);
 
     private final EnrollmentRepository enrollmentRepository;
-    private final com.zjgsu.jzy.client.CourseClient client;
-    public EnrollmentService(EnrollmentRepository repository, com.zjgsu.jzy.client.CourseClient client) {
-        this.enrollmentRepository=repository; this.client=client;
+    private final CourseClient client;
+    private final EnrollmentSettings settings;
+
+    public EnrollmentService(EnrollmentRepository repository, CourseClient client, EnrollmentSettings settings) {
+        this.enrollmentRepository = repository;
+        this.client = client;
+        this.settings = settings;
     }
 
     /**
@@ -41,7 +50,26 @@ public class EnrollmentService {
                 UUID.randomUUID().toString(),
                 studentId, courseId,
                 Instant.now(), EnrollmentStatus.ACTIVE);
-        return enrollmentRepository.save(enrollment);
+        var saved = enrollmentRepository.save(enrollment);
+        checkCapacityWarning(courseId);
+        return saved;
+    }
+
+    private void checkCapacityWarning(String courseId) {
+        try {
+            var capacity = client.capacity(courseId);
+            double threshold = settings.warningThreshold();
+            if (capacity.capacity() > 0) {
+                boolean warning = (double) capacity.enrolled() / capacity.capacity() >= threshold;
+                log.info("course={} enrollment={}/{} threshold={} warning={}",
+                        courseId, capacity.enrolled(), capacity.capacity(), threshold, warning);
+                if (warning) {
+                    log.warn("Capacity warning for course {}", courseId);
+                }
+            }
+        } catch (RuntimeException e) {
+            log.warn("Capacity check failed for course {} ({})", courseId, e.getClass().getSimpleName());
+        }
     }
 
     /**
