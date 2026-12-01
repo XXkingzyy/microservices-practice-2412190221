@@ -8,6 +8,7 @@ import com.zjgsu.jzy.dto.OrderRequest;
 import com.zjgsu.jzy.exception.ConflictException;
 import com.zjgsu.jzy.exception.NotFoundException;
 import com.zjgsu.jzy.exception.ServiceUnavailableException;
+import com.zjgsu.jzy.messaging.OrderCreated;
 import com.zjgsu.jzy.model.Order;
 import com.zjgsu.jzy.model.OrderStatus;
 import com.zjgsu.jzy.repository.OrderRepository;
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -24,6 +26,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -41,6 +44,8 @@ class OrderServiceTest {
     private UserServiceClient userServiceClient;
     @Mock
     private DishServiceClient dishServiceClient;
+    @Mock
+    private ApplicationEventPublisher events;
 
     @InjectMocks
     private OrderService orderService;
@@ -65,6 +70,8 @@ class OrderServiceTest {
         assertThat(order.getTotalPrice()).isEqualByComparingTo("56.00");
         assertThat(order.getItems()).hasSize(1);
         assertThat(order.getItems().get(0).getDishName()).isEqualTo("宫保鸡丁");
+        verify(events).publishEvent(argThat((Object value) -> value instanceof OrderCreated event
+            && event.orderId().equals(order.getId()) && event.customerId().equals(customerId)));
     }
 
     @Test
@@ -79,6 +86,7 @@ class OrderServiceTest {
                 .isInstanceOf(NotFoundException.class);
 
         verify(orderRepository, never()).save(any());
+        verify(events, never()).publishEvent(any(Object.class));
     }
 
     @Test

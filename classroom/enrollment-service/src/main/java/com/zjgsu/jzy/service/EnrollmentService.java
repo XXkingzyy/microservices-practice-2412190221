@@ -1,5 +1,8 @@
 package com.zjgsu.jzy.service;
 
+import com.zjgsu.jzy.messaging.EnrollmentCreated;
+import org.springframework.context.ApplicationEventPublisher;
+
 import com.zjgsu.jzy.client.CourseClient;
 import com.zjgsu.jzy.config.EnrollmentSettings;
 import com.zjgsu.jzy.exception.ConflictException;
@@ -21,13 +24,16 @@ import java.util.UUID;
  */
 @Service
 public class EnrollmentService {
+    private final ApplicationEventPublisher events;
     private static final Logger log = LoggerFactory.getLogger(EnrollmentService.class);
 
     private final EnrollmentRepository enrollmentRepository;
     private final CourseClient client;
     private final EnrollmentSettings settings;
 
-    public EnrollmentService(EnrollmentRepository repository, CourseClient client, EnrollmentSettings settings) {
+    public EnrollmentService(EnrollmentRepository repository, CourseClient client, EnrollmentSettings settings,
+                             ApplicationEventPublisher events) {
+        this.events = events;
         this.enrollmentRepository = repository;
         this.client = client;
         this.settings = settings;
@@ -52,6 +58,8 @@ public class EnrollmentService {
                 Instant.now(), EnrollmentStatus.ACTIVE);
         var saved = enrollmentRepository.save(enrollment);
         checkCapacityWarning(courseId);
+        events.publishEvent(new EnrollmentCreated(UUID.randomUUID().toString(), EnrollmentCreated.TYPE,
+            saved.getId(), saved.getStudentId(), saved.getCourseId(), saved.getEnrolledAt()));
         return saved;
     }
 

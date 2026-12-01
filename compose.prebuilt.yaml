@@ -1,4 +1,8 @@
 services:
+  gateway-service:
+    build:
+      context: ./services/gateway-service
+      dockerfile: Dockerfile.runtime
   user-service:
     build:
       context: ./services/user-service
@@ -16,6 +20,10 @@ services:
       context: ./services/order-service
       dockerfile: Dockerfile.runtime
   student-service:
+    build:
+      context: ./classroom/student-service
+      dockerfile: Dockerfile.runtime
+  classroom-notification-service:
     build:
       context: ./classroom/student-service
       dockerfile: Dockerfile.runtime

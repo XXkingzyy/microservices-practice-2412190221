@@ -1,5 +1,8 @@
 package com.zjgsu.jzy.service;
 
+import com.zjgsu.jzy.messaging.OrderCreated;
+import org.springframework.context.ApplicationEventPublisher;
+
 import com.zjgsu.jzy.client.DishServiceClient;
 import com.zjgsu.jzy.client.UserServiceClient;
 import com.zjgsu.jzy.dto.CustomerResponse;
@@ -32,6 +35,7 @@ import java.util.UUID;
  */
 @Service
 public class OrderService {
+    private final ApplicationEventPublisher events;
 
     private final OrderRepository orderRepository;
     private final UserServiceClient userServiceClient;
@@ -39,7 +43,8 @@ public class OrderService {
 
     public OrderService(OrderRepository orderRepository,
                         UserServiceClient userServiceClient,
-                        DishServiceClient dishServiceClient) {
+                        DishServiceClient dishServiceClient, ApplicationEventPublisher events) {
+        this.events = events;
         this.orderRepository = orderRepository;
         this.userServiceClient = userServiceClient;
         this.dishServiceClient = dishServiceClient;
@@ -72,7 +77,10 @@ public class OrderService {
         order.setTotalPrice(total);
 
         // 4. 全部校验通过后，一次性写入本地订单库
-        return orderRepository.save(order);
+        var saved = orderRepository.save(order);
+        events.publishEvent(new OrderCreated(UUID.randomUUID().toString(), OrderCreated.TYPE,
+            saved.getId(), saved.getCustomerId(), saved.getCreatedAt()));
+        return saved;
     }
 
     /** 查询全部订单（只读事务内序列化，避免 items 懒加载异常） */

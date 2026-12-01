@@ -20,6 +20,11 @@ spring:
               uri: ${ORDER_SERVICE_URL:http://order-service:8083}
               predicates:
                 - Path=/api/orders,/api/orders/**
+            - id: classroom-notification-service
+              order: -1
+              uri: ${CLASSROOM_NOTIFICATION_URL:http://classroom-notification-service:8091}
+              predicates:
+                - Path=/api/students/{studentId}/enrollment-notifications/{enrollmentId}
             - id: student-service
               uri: ${STUDENT_SERVICE_URL:http://student-service:8091}
               predicates:

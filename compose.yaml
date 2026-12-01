@@ -18,7 +18,33 @@ x-food-config: &food-config
   SPRING_PROFILES_ACTIVE: ${FOOD_SPRING_PROFILES:-}
   NACOS_CONFIG_NAMESPACE: ${FOOD_CONFIG_NAMESPACE:-dev}
 
+x-messaging: &messaging
+  APP_MESSAGING_ENABLED: "true"
+  SPRING_RABBITMQ_HOST: rabbitmq
+  SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER:-course}
+  SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set a local RabbitMQ password}
+  SPRING_RABBITMQ_CONNECTION_TIMEOUT: 3s
+  SPRING_RABBITMQ_PUBLISHER_CONFIRM_TYPE: correlated
+  SPRING_RABBITMQ_PUBLISHER_RETURNS: "true"
+  SPRING_RABBITMQ_TEMPLATE_MANDATORY: "true"
+  SPRING_RABBITMQ_LISTENER_SIMPLE_DEFAULT_REQUEUE_REJECTED: "false"
+
 services:
+  rabbitmq:
+    image: rabbitmq:4.3.6-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-course}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set a local RabbitMQ password}
+    ports:
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
   gateway-service:
     build: ./services/gateway-service
     depends_on:
@@ -31,6 +57,7 @@ services:
       MENU_SERVICE_URL: http://menu-service:8082
       ORDER_SERVICE_URL: http://order-service:8083
       STUDENT_SERVICE_URL: http://student-service:8091
+      CLASSROOM_NOTIFICATION_URL: http://classroom-notification-service:8091
       COURSE_SERVICE_URL: http://course-service:8092
       ENROLLMENT_SERVICE_URL: http://enrollment-service:8093
     ports:
@@ -73,10 +100,12 @@ services:
     build:
       context: ./services/user-service
     depends_on:
+      rabbitmq:
+        condition: service_healthy
       mysql:
         condition: service_healthy
     environment:
-      <<: *food-config
+      <<: [*food-config, *messaging]
       DB_URL: jdbc:mysql://mysql:3306/userdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USER: user
       DB_PASSWORD: user123
@@ -118,10 +147,12 @@ services:
     build:
       context: ./services/order-service
     depends_on:
+      rabbitmq:
+        condition: service_healthy
       mysql:
         condition: service_healthy
     environment:
-      <<: *food-config
+      <<: [*food-config, *messaging]
       DB_URL: jdbc:mysql://mysql:3306/orderdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USER: order_user
       DB_PASSWORD: order123
@@ -137,6 +168,20 @@ services:
     expose: ["8091"]
     volumes: ["student-service-data:/app/data"]
 
+  classroom-notification-service:
+    profiles: [classroom]
+    build: ./classroom/student-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      <<: *messaging
+      SPRING_APPLICATION_NAME: classroom-notification-service
+      SPRING_CLOUD_NACOS_DISCOVERY_ENABLED: "false"
+      SPRING_DATASOURCE_URL: jdbc:h2:file:./data/classroom-notification
+    expose: ["8091"]
+    volumes: ["classroom-notification-data:/app/data"]
+
   course-service:
     profiles: [classroom]
     build: ./classroom/course-service
@@ -149,8 +194,11 @@ services:
   enrollment-service:
     profiles: [classroom]
     build: ./classroom/enrollment-service
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
     environment:
-      <<: *discovery
+      <<: [*discovery, *messaging]
       NACOS_GROUP: COURSE_GROUP
       SPRING_PROFILES_ACTIVE: ${CLASSROOM_SPRING_PROFILES:-}
       NACOS_CONFIG_NAMESPACE: ${CLASSROOM_CONFIG_NAMESPACE:-public}
@@ -159,6 +207,8 @@ services:
 
 # 命名数据卷：容器重建后 MySQL 数据仍保留
 volumes:
+  rabbitmq-data:
+  classroom-notification-data:
   mysql-data:
   nacos-data:
   nacos-logs:
