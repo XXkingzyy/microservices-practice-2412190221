@@ -5,7 +5,7 @@
 | 领域事件 | 生产者 | 消费者 | Topic Exchange | Queue | Routing Key |
 | --- | --- | --- | --- | --- | --- |
 | `OrderCreated` | order-service | user-service | `food.events` | `food.order.notification` | `order.created.v1` |
-| `EnrollmentCreated` | enrollment-service | student-service | `classroom.events` | `classroom.enrollment.notification` | `enrollment.created.v1` |
+| `EnrollmentCreated` | enrollment-service | classroom-notification-service（复用 student-service 工程） | `classroom.events` | `classroom.enrollment.notification` | `enrollment.created.v1` |
 
 订单消息示例（虚构 ID）：
 
@@ -28,4 +28,4 @@
 - `GET /api/customers/{customerId}/order-notifications/{orderId}`
 - `GET /api/students/{studentId}/enrollment-notifications/{enrollmentId}`
 
-通知尚未生成或 ID 不匹配时返回 404；对应消息消费入库后返回 200 和事件 JSON。
+通知尚未生成或 ID 不匹配时返回 404；对应消息消费入库后返回 200 和事件 JSON。这两个接口沿用课程项目的角色权限规则，尚未将登录账号绑定到顾客或学生记录，因此只用于实验环境。

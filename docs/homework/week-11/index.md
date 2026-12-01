@@ -2,16 +2,18 @@
 
 ## 设计领域事件
 
-基于课件 Todo 通知的模式，订单创建成功后由 order-service 发布 `order.created.v1`，user-service 消费后写入订餐通知。校园选课练习使用独立交换机与队列，从 enrollment-service 发送到 student-service。契约与示例见[消息设计](../../messaging.md)。
+基于课件 Todo 通知的模式，订单创建成功后由 order-service 发布 `order.created.v1`，user-service 消费后写入订餐通知。校园选课练习由 enrollment-service 发布事件，由复用 student-service 工程的独立容器 classroom-notification-service 处理。契约与示例见[消息设计](../../messaging.md)。
 
 ## 集成 RabbitMQ
 
 根目录 Compose 使用 `rabbitmq:4.3.6-management`，Broker 数据存入命名卷，管理界面绑定到 `127.0.0.1:15672`。在本地 `.env` 增加 `RABBITMQ_USER`（默认 `course`）和 `RABBITMQ_PASSWORD`，保留上周 Nacos、数据库、JWT 的设置。
 
+首次启动 Nacos 时，先运行 `docker compose up -d nacos`，在本地控制台 `http://127.0.0.1:18080/` 初始化管理员。已按[第 10 周说明](../week-10/index.md)发布配置的环境可继续使用 `nacos-config`。用全新的 Nacos 复现本周消息实验时，可暂时在启动命令前把两个 profile 设为空，使用服务自带的配置：
+
 ```bash
-docker compose --profile classroom up -d --build
-docker compose ps rabbitmq
-docker compose logs order-service user-service enrollment-service student-service
+FOOD_SPRING_PROFILES= CLASSROOM_SPRING_PROFILES= docker compose --profile classroom up -d --build
+docker compose --profile classroom ps
+docker compose --profile classroom logs order-service user-service enrollment-service classroom-notification-service
 ```
 
 生产者记录 `PUBLISHED` 或 `PUBLISH_FAILED`，消费者记录 `CONSUMED`、`DUPLICATE` 或 `CONSUME_FAILED`。处理失败会进入死信队列。
@@ -28,7 +30,7 @@ docker compose logs order-service user-service enrollment-service student-servic
 
 ## 测试
 
-在当前 shell 中设置与部署一致的 `AUTH_ADMIN_PASSWORD`，从仓库根目录执行：
+从仓库根目录执行。脚本需要 Bash、curl 和 Python 3；在当前 shell 中设置与部署一致的 `AUTH_ADMIN_PASSWORD`，使用非默认 Compose 项目名时也要设置 `COMPOSE_PROJECT_NAME`。等网关及业务服务启动完成，再运行以下命令：
 
 ```bash
 bash scripts/message-test.sh
