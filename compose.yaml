@@ -54,7 +54,8 @@ services:
     environment:
       APP_AUTH_JWT_SECRET: ${APP_AUTH_JWT_SECRET:?Set a private Base64 JWT secret}
       USER_SERVICE_URL: http://user-service:8081
-      MENU_SERVICE_URL: http://menu-service:8082
+      <<: *discovery
+      MENU_SERVICE_URL: lb://menu-service
       ORDER_SERVICE_URL: http://order-service:8083
       STUDENT_SERVICE_URL: http://student-service:8091
       CLASSROOM_NOTIFICATION_URL: http://classroom-notification-service:8091
@@ -127,7 +128,7 @@ services:
       DB_URL: jdbc:mysql://mysql:3306/menudb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       DB_USER: menu
       DB_PASSWORD: menu123
-      MENU_INSTANCE_ID: menu-a
+      # Use the container HOSTNAME for X-Menu-Instance
       REQUIRE_GATEWAY_ADMIN: "true"
     expose: ["8082"]
 

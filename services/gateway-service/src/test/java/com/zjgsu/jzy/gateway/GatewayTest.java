@@ -27,7 +27,7 @@ import java.util.Date;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(properties = "spring.cloud.nacos.discovery.enabled=false", webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class GatewayTest {
     private static final byte[] KEY = "test-only-signing-key-32-bytes-minimum".getBytes(StandardCharsets.UTF_8);
     private static final HttpServer BACKEND = startBackend();
