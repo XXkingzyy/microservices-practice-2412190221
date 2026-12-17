@@ -41,3 +41,11 @@ management:
     web:
       exposure:
         include: health,info
+  tracing:
+    enabled: ${FOOD_TRACING_ENABLED:false}
+    sampling:
+      probability: ${FOOD_TRACE_SAMPLE:0.1}
+    export:
+      enabled: ${FOOD_TRACING_ENABLED:false}
+      zipkin:
+        endpoint: ${ZIPKIN_ENDPOINT:http://localhost:9411/api/v2/spans}

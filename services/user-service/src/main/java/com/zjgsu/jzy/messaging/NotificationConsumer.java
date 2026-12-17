@@ -1,5 +1,7 @@
 package com.zjgsu.jzy.messaging;
 
+import io.micrometer.core.instrument.Counter;
+import io.micrometer.core.instrument.MeterRegistry;
 import java.nio.charset.StandardCharsets;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,7 +25,14 @@ public class NotificationConsumer {
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
 
-    public NotificationConsumer(JdbcTemplate jdbc, ObjectMapper json) {
+    private final Counter consumed;
+    private final Counter failed;
+    private final Counter duplicates;
+
+    public NotificationConsumer(JdbcTemplate jdbc, ObjectMapper json, MeterRegistry registry) {
+        consumed = registry.counter("food.notifications", "result", "success");
+        failed = registry.counter("food.notifications", "result", "failure");
+        duplicates = registry.counter("food.notifications", "result", "duplicate");
         this.jdbc = jdbc;
         this.json = json;
         jdbc.execute("""
@@ -48,11 +57,14 @@ public class NotificationConsumer {
                 jdbc.update("INSERT INTO order_notifications (event_id, order_id, customer_id, event_json) VALUES (?, ?, ?, ?)",
                     event.eventId(), event.orderId(), event.customerId(), new String(message.getBody(), StandardCharsets.UTF_8));
             } catch (DuplicateKeyException duplicate) {
+                duplicates.increment();
                 LOG.info("DUPLICATE {} eventId={} orderId={}", event.eventType(), event.eventId(), event.orderId());
                 return;
             }
+            consumed.increment();
             LOG.info("CONSUMED {} eventId={} orderId={}", event.eventType(), event.eventId(), event.orderId());
         } catch (RuntimeException exception) {
+            failed.increment();
             LOG.error("CONSUME_FAILED queue={} messageId={}", OrderCreated.QUEUE,
                 message.getMessageProperties().getMessageId(), exception);
             throw exception;

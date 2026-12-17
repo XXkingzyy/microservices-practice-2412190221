@@ -1,0 +1,33 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 10s
+rule_files: [alerts.yml]
+scrape_configs:
+  - job_name: gateway-service
+    metrics_path: /actuator/prometheus
+    dns_sd_configs:
+      - names: ['gateway-service']
+        type: A
+        port: 9080
+        refresh_interval: 10s
+  - job_name: user-service
+    metrics_path: /actuator/prometheus
+    dns_sd_configs:
+      - names: ['user-service']
+        type: A
+        port: 8081
+        refresh_interval: 10s
+  - job_name: menu-service
+    metrics_path: /actuator/prometheus
+    dns_sd_configs:
+      - names: ['menu-service']
+        type: A
+        port: 8082
+        refresh_interval: 10s
+  - job_name: order-service
+    metrics_path: /actuator/prometheus
+    dns_sd_configs:
+      - names: ['order-service']
+        type: A
+        port: 8083
+        refresh_interval: 10s

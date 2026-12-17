@@ -1,0 +1,14 @@
+groups:
+  - name: food
+    rules:
+      - alert: FoodServiceDown
+        expr: up{job=~"(gateway|order|menu|user)-service"} == 0 or absent(up{job="menu-service"}) or absent(up{job="order-service"}) or absent(up{job="user-service"}) or absent(up{job="gateway-service"})
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: '{{ $labels.job }} 指标采集连续一分钟不可用'
+      - alert: FoodNotificationFailed
+        expr: increase(food_notifications_total{result="failure"}[5m]) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: 过去五分钟内出现通知消费失败

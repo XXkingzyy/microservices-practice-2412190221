@@ -20,6 +20,7 @@ import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverterAdapter;
 import org.springframework.security.web.server.SecurityWebFilterChain;
+import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatcher.MatchResult;
 import org.springframework.security.web.server.context.NoOpServerSecurityContextRepository;
 
 @Configuration
@@ -50,6 +51,14 @@ public class GatewaySecurity {
         return http.csrf(ServerHttpSecurity.CsrfSpec::disable)
             .securityContextRepository(NoOpServerSecurityContextRepository.getInstance())
             .authorizeExchange(rules -> rules
+                .matchers(exchange -> {
+                    var request = exchange.getRequest();
+                    var address = request.getLocalAddress();
+                    return address != null && address.getPort() == 9080
+                        && HttpMethod.GET.equals(request.getMethod())
+                        && "/actuator/prometheus".equals(request.getPath().value())
+                        ? MatchResult.match() : MatchResult.notMatch();
+                }).permitAll()
                 .pathMatchers(HttpMethod.GET, "/actuator/health", "/api/dishes", "/api/dishes/**").permitAll()
                 .pathMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                 .pathMatchers("/api/dishes", "/api/dishes/**").hasRole("ADMIN")
