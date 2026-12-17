@@ -1,0 +1,59 @@
+*{box-sizing:border-box}
+:root{--ink:#183b32;--green:#116249;--soft:#e6f1e9;--line:#dce5df}
+body{margin:0;background:#f6f8f5;color:var(--ink);font:16px/1.55 "Microsoft YaHei",sans-serif}
+[hidden]{display:none!important}
+button,select,input{font:inherit;color:inherit;border:0;border-radius:10px;padding:9px 16px}
+button,a{cursor:pointer}button{background:var(--soft);font-weight:600}
+button:hover:not(:disabled){filter:brightness(.94)}
+button:disabled{cursor:default;opacity:.55}
+a{color:var(--green);text-decoration:none}
+.wrap{width:min(1190px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+header .wrap,.brand,nav,.heading,footer,.row,#tools,.step{display:flex;align-items:center;gap:12px}
+header .wrap{min-height:82px;gap:48px}
+.brand{font-size:24px;font-weight:900;letter-spacing:1px}
+nav button{background:white;color:#68766f;border-radius:0;padding:25px 10px;border-bottom:3px solid transparent}
+nav .active{color:var(--green);border-color:var(--green)}
+#account{margin-left:auto}
+main.wrap{padding:36px 0 64px}
+h1,h2,h3,p{margin:0}h1{font-size:32px;letter-spacing:-1px}h2{font-size:21px}h3{font-size:18px}
+.heading,footer,.row{justify-content:space-between}
+.heading span,small,time,.empty{color:#64756d;font-size:14px;font-weight:400}
+#shop{display:grid;grid-template-columns:1fr 308px;gap:36px}
+#categories,#filters{display:flex;gap:9px;margin:20px 0 24px;flex-wrap:wrap}
+#categories button,#filters button{border-radius:30px;background:#fff;border:1px solid var(--line);padding:7px 20px}
+#categories .active,#filters .active,.primary{background:var(--green);color:white}
+#menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+article,aside,.order,dialog{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+article img{width:100%;display:block;aspect-ratio:1.58;object-fit:cover}
+article .info{padding:14px 18px 16px}
+article .row{margin-top:10px}
+strong{font-size:20px;color:#b6481e;font-variant-numeric:tabular-nums}
+.step{gap:9px;font-weight:700}
+.step button{border-radius:50%;background:var(--green);color:white;width:34px;height:34px;font-size:22px;padding:0;line-height:1}
+.step button:first-child:not(:only-child){background:var(--soft);color:var(--green)}
+aside{align-self:start;position:sticky;top:18px;padding:22px}
+aside h2{border-bottom:1px dashed #c4d2c9;padding-bottom:16px}
+.empty{text-align:center;padding:48px 0;grid-column:1/-1}
+.empty svg{display:block;margin:0 auto 16px}
+#basket .row{padding:15px 0;font-size:15px;border-bottom:1px solid #edf1ed}
+#basket small{display:block}
+footer{padding:18px 0;border-top:1px dashed #c4d2c9}
+footer strong{font-size:24px}
+.primary{padding:12px 20px}
+aside .primary,form .primary{width:100%}
+#notice{border-left:4px solid var(--green);background:#e4f2e9;padding:12px 18px;margin-bottom:20px}
+#notice.warn{background:#fff1dd;border-color:#cf6a26}
+.order{padding:20px 24px;margin-bottom:16px}
+.order p{margin:14px 0}
+.order .row,#tools{flex-wrap:wrap}
+.badge{padding:4px 12px;background:var(--soft);border-radius:8px;font-weight:600}
+.PENDING{color:#995017;background:#fff0d2}
+.CONFIRMED{color:#1d5888;background:#e5f1ff}
+#tools{gap:24px;margin-top:28px}
+dialog{padding:26px;width:min(400px,94vw);color:inherit}
+dialog::backdrop{background:#112b2490}
+label{display:block;margin-top:20px}input,select{display:block;width:100%;border:1px solid var(--line);margin-top:6px}
+#error{color:#af3c12;margin:14px 0}
+@media(max-width:1080px){#menu{grid-template-columns:repeat(2,minmax(0,1fr))}#shop{gap:20px}}
+@media(max-width:780px){#shop{display:block}aside{position:static;margin-top:20px}header .wrap{flex-wrap:wrap;gap:0;padding-top:12px}nav{order:3;width:100%}nav button{padding:12px 8px}.brand{font-size:20px}main.wrap{padding-top:20px}h1{font-size:25px}#menu{gap:12px}article .info{padding:10px}h3{font-size:16px}#categories button,#filters button{padding:6px 12px}.step{gap:5px}.step button{width:29px;height:29px}strong{font-size:17px}.order{padding:14px}.heading span{font-size:12px}}

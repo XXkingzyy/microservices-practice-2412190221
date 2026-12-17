@@ -60,7 +60,9 @@ public class GatewaySecurity {
                         ? MatchResult.match() : MatchResult.notMatch();
                 }).permitAll()
                 .pathMatchers(HttpMethod.GET, "/actuator/health", "/api/dishes", "/api/dishes/**").permitAll()
+                .pathMatchers(HttpMethod.GET, "/", "/index.html", "/canteen.css", "/canteen.js", "/food/*.svg").permitAll()
                 .pathMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                .pathMatchers(HttpMethod.POST, "/api/orders/*/confirm", "/api/orders/*/complete").hasRole("ADMIN")
                 .pathMatchers("/api/dishes", "/api/dishes/**").hasRole("ADMIN")
                 .pathMatchers("/api/customers", "/api/customers/**", "/api/orders", "/api/orders/**",
                     "/api/students", "/api/students/**", "/api/courses", "/api/courses/{id}",

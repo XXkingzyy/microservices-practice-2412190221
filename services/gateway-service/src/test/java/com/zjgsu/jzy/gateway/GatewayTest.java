@@ -24,6 +24,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Date;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -55,6 +56,18 @@ class GatewayTest {
         assertThat(send("POST", "/api/dishes", user).statusCode()).isEqualTo(403);
         var admin = jwt("ADMIN", Instant.now().plusSeconds(300), "course-gateway");
         assertThat(send("POST", "/api/dishes", admin).body()).isEqualTo("/api/dishes|demo-user|ADMIN");
+    }
+
+    @Test
+    void servesMenuAndReservesKitchenActionsForAdmins() throws Exception {
+        assertThat(send("GET", "/index.html", null).body()).contains("小满食堂");
+        var user = jwt("USER", Instant.now().plusSeconds(300), "course-gateway");
+        var admin = jwt("ADMIN", Instant.now().plusSeconds(300), "course-gateway");
+        for (String action : List.of("confirm", "complete")) {
+            var path = "/api/orders/42/" + action;
+            assertThat(send("POST", path, user).statusCode()).isEqualTo(403);
+            assertThat(send("POST", path, admin).statusCode()).isEqualTo(200);
+        }
     }
 
     @Test

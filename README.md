@@ -1,4 +1,7 @@
-# 订餐系统 · 微服务版
+# 小满食堂 · 订餐微服务
+
+[打开本机点餐页面](http://127.0.0.1:8080/) · [三分钟演示与答辩说明](docs/demo.md)
+
 
 从[当前架构、网关 API 和监控启动指南](docs/monitoring.md)开始。另见[第 12 周扩容验证](docs/homework/week-12/index.md)。下方单体工程的 /api/food 路径只适用于历史实验。
 > 第 11 周新增 RabbitMQ 异步通知：[实施与验证](docs/homework/week-11/index.md) · [事件契约](docs/messaging.md)。启动 Compose 前，在本地 `.env` 设置 `RABBITMQ_PASSWORD`。

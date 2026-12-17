@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>小满食堂 · 校园点餐</title>
+  <link rel="stylesheet" href="/canteen.css">
+  <script defer src="/canteen.js"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="/"><svg width="42" height="42" viewBox="0 0 42 42" fill="none" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#116249"/><path d="M8 20h26a13 12 0 0 1-26 0" fill="#fcde71"/><path d="M13 25q8 8 16 0M16 15c3-4-2-4 1-8m7 8c3-4-2-4 1-8" stroke="white" stroke-width="2.4" stroke-linecap="round"/></svg>小满食堂</a>
+  <nav id="tabs"></nav><button id="account">登录</button>
+</div></header>
+<main class="wrap">
+  <div id="notice" role="status" hidden></div>
+  <section id="shop">
+    <div><div class="heading"><h1>今日菜单</h1><span>一食堂 · 3 号窗口自取</span></div>
+    <div id="categories"></div><div id="menu">正在加载菜单…</div></div>
+    <aside><h2>我的餐盘 <small id="count"></small></h2><div id="basket"></div>
+    <footer>合计<strong id="total">¥0.00</strong></footer>
+    <button class="primary" id="submit" disabled>提交订单</button></aside>
+  </section>
+  <section id="orders" hidden>
+    <div class="heading"><h1 id="title"></h1><button id="refresh">刷新订单</button></div>
+    <div id="filters"></div><div id="list"></div>
+    <div id="tools" hidden><button id="seed">补齐示例菜单</button>
+      <a href="http://127.0.0.1:13000/d/food-overview" target="_blank" rel="noopener">监控看板 ↗</a>
+      <a href="http://127.0.0.1:9411/zipkin/" target="_blank" rel="noopener">调用链 ↗</a></div>
+  </section>
+</main>
+<dialog id="login"><form id="credentials">
+  <div class="heading"><h2>登录小满食堂</h2><button type="button" id="close" aria-label="关闭">×</button></div>
+  <label>选择身份<select id="role"><option value="demo-user">顾客 · demo-user</option><option value="demo-admin">管理员 · demo-admin</option></select></label>
+  <label>密码<input type="password" id="password" autocomplete="current-password" required maxlength="72"></label>
+  <p id="error" role="alert"></p><button class="primary">登录</button>
+</form></dialog>
+</body></html>
