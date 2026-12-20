@@ -1,4 +1,4 @@
-"""Local Windows demo launcher for a previously initialized food13 deployment."""
+"""Local Windows demo launcher for a three-instance foodsplit deployment."""
 import json
 import os
 from pathlib import Path
@@ -13,8 +13,8 @@ os.chdir(root)
 check_only = '--check' in sys.argv
 env = dict(line.split('=', 1) for line in Path('.env').read_text(encoding='utf-8-sig').splitlines()
            if '=' in line and not line.lstrip().startswith('#'))
-base = 'http://127.0.0.1:8080/'
-prom = 'http://127.0.0.1:' + (env.get('PROMETHEUS_PORT') or '19090')
+base = 'http://127.0.0.1:' + (env.get('FOOD_GATEWAY_PORT') or '18081') + '/'
+prom = 'http://127.0.0.1:' + (env.get('PROMETHEUS_PORT') or '29090')
 
 
 def get(url):

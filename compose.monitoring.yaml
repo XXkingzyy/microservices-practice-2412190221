@@ -22,16 +22,16 @@ services:
 
   prometheus:
     build: {context: ./monitoring, dockerfile: Dockerfile.prometheus}
-    ports: ["127.0.0.1:${PROMETHEUS_PORT:-19090}:9090"]
+    ports: ["127.0.0.1:${PROMETHEUS_PORT:-29090}:9090"]
     volumes:
       - food-metrics:/prometheus
     command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus", "--storage.tsdb.retention.time=3d"]
   zipkin:
     image: openzipkin/zipkin:3.5.1
-    ports: ["127.0.0.1:9411:9411"]
+    ports: ["127.0.0.1:${FOOD_ZIPKIN_PORT:-19411}:9411"]
   grafana:
     build: {context: ./monitoring, dockerfile: Dockerfile.grafana}
-    ports: ["127.0.0.1:${GRAFANA_PORT:-13000}:3000"]
+    ports: ["127.0.0.1:${GRAFANA_PORT:-23000}:3000"]
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Set GRAFANA_PASSWORD in .env}
       GF_USERS_ALLOW_SIGN_UP: "false"

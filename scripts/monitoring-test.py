@@ -7,23 +7,24 @@ import uuid
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request, ProxyHandler, build_opener
+opener = build_opener(ProxyHandler({}))
 
 root = Path(__file__).resolve().parents[1]
 cfg = dict(line.split('=', 1) for line in (root / '.env').read_text(encoding='utf-8-sig').splitlines()
            if '=' in line and not line.lstrip().startswith('#'))
 cfg.update(os.environ)
-gateway = 'http://127.0.0.1:8080'
-prom = 'http://127.0.0.1:' + (cfg.get('PROMETHEUS_PORT') or '19090')
-grafana = 'http://127.0.0.1:' + (cfg.get('GRAFANA_PORT') or '13000')
-zipkin = 'http://127.0.0.1:9411'
+gateway = 'http://127.0.0.1:' + (cfg.get('FOOD_GATEWAY_PORT') or '18081')
+prom = 'http://127.0.0.1:' + (cfg.get('PROMETHEUS_PORT') or '29090')
+grafana = 'http://127.0.0.1:' + (cfg.get('GRAFANA_PORT') or '23000')
+zipkin = 'http://127.0.0.1:' + (cfg.get('FOOD_ZIPKIN_PORT') or '19411')
 services = {'gateway-service', 'order-service', 'menu-service', 'user-service'}
 
 
 def fetch(url, body=None, **headers):
     req = Request(url, json.dumps(body).encode() if body is not None else None,
                   {'Content-Type': 'application/json', **headers})
-    with urlopen(req, timeout=12) as res:
+    with opener.open(req, timeout=12) as res:
         return json.load(res)
 
 
@@ -91,8 +92,26 @@ trace = uuid.uuid4().hex
 tag = 'obs-' + trace[:10]
 customer = fetch(gateway + '/api/customers', dict(name=tag, email=tag+'@example.com', phone='13800138000'), **headers)['id']
 dish = fetch(gateway + '/api/dishes', dict(name=tag, category='lab', price=18, available=True), **headers)['id']
+user_token = fetch(gateway + '/api/auth/login', dict(username='demo-user', password=cfg['AUTH_USER_PASSWORD']))['accessToken']
+user_headers = {'Authorization': 'Bearer ' + user_token}
 order = fetch(gateway + '/api/orders', dict(customerId=customer, items=[dict(dishId=dish, quantity=1)]),
-              traceparent='00-'+trace+'-0123456789abcdef-01', **headers)['id']
+              traceparent='00-'+trace+'-0123456789abcdef-01', **user_headers)['id']
+try:
+    fetch(gateway + f'/api/orders/{order}/confirm', {}, **user_headers)
+except HTTPError as e:
+    if e.code != 403:
+        raise
+else:
+    raise AssertionError('Customer could confirm an order')
+fetch(gateway + f'/api/orders/{order}/confirm', {}, **headers)
+fetch(gateway + f'/api/orders/{order}/complete', {}, **headers)
+rows = fetch(gateway + '/api/orders', **user_headers)
+assert any(row['id'] == order and row['status'] == 'COMPLETED' for row in rows)
+print('PASS: customer order, admin permission, confirm and completion')
+rules = fetch(prom + '/api/v1/rules')['data']['groups']
+rule_names = {rule['name'] for group in rules for rule in group['rules']}
+assert {'FoodServiceDown', 'FoodNotificationFailed'} <= rule_names
+print('Prometheus alert rules loaded:', sorted(rule_names))
 print('Order', order, 'trace', trace)
 wait('notification', lambda: fetch(gateway + f'/api/customers/{customer}/order-notifications/{order}', **headers)['orderId'] == order)
 for metric, start in zip(metrics, before):
