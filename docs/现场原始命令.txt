@@ -1,0 +1,56 @@
+﻿小满食堂验收命令（Windows PowerShell）
+建议投屏前打开终端并切到项目目录。逐条复制，演示时只需第 1 组，加一次真实下单。
+
+1. 验收必用。第一条只列食堂容器，第二条查网关，第三条看可售菜单。
+Set-Location D:\Xiaoman\project
+wsl -d Ubuntu24 -u root -- docker ps --filter label=com.docker.compose.project=food13 --format "{{.Names}}  {{.Status}}"
+curl.exe --noproxy "*" http://127.0.0.1:8080/actuator/health
+curl.exe --noproxy "*" -sS http://127.0.0.1:8080/api/dishes
+
+2. 查看同一菜品被哪些容器处理。先取一个真实 ID，再读取响应头。对应容器 ID 是动态的。
+$base='http://127.0.0.1:8080'
+$d=curl.exe --noproxy "*" -sS "$base/api/dishes" | ConvertFrom-Json
+$id=$d[0].id
+1..6 | ForEach-Object { curl.exe --noproxy "*" -sS -D - -o NUL "$base/api/dishes/$id" | Select-String 'X-Menu-Instance' }
+wsl -d Ubuntu24 -u root -- docker ps --filter label=com.docker.compose.service=menu-service --format "{{.ID}}  {{.Names}}"
+
+3. 核对通知。把 c86b9e 换成现场的新取餐号。第一条查订单发布，第二条查用户服务消费。
+wsl -d Ubuntu24 -u root -- docker logs --tail 150 food13-order-service-1 2>&1 | Select-String 'PUBLISHED.*c86b9e'
+wsl -d Ubuntu24 -u root -- docker logs --tail 150 food13-user-service-1 2>&1 | Select-String 'CONSUMED.*c86b9e'
+
+4. 想验证权限时，匿名查询订单，预期 401。正常的管理员操作在页面演示。
+curl.exe --noproxy "*" -i http://127.0.0.1:8080/api/orders
+
+5. 查看启动助手实际命令、Docker 镜像和卷。不要展示 .env，也不要投屏完整 docker compose config。
+Get-Content scripts/start-wsl.sh -Encoding UTF8
+Get-Content services/gateway-service/Dockerfile.runtime
+wsl -d Ubuntu24 -u root -- docker info --format "{{.DockerRootDir}}"
+wsl -d Ubuntu24 -u root -- docker volume inspect food13_mysql-data --format "{{.Mountpoint}}"
+wsl -d Ubuntu24 -u root -- docker images --filter "reference=food13*"
+
+6. 查询服务和临时调整实例数。先定义 $dc 数组，以下三份配置分别指定基础服务、预编译 JAR 和监控。
+Set-Location D:\Xiaoman\project
+$dc=@('-d','Ubuntu24','-u','root','--','docker','compose','-p','food13','-f','compose.yaml','-f','compose.prebuilt.yaml','-f','compose.monitoring.yaml')
+wsl @dc ps
+wsl @dc up -d --no-build --no-deps --scale menu-service=1 menu-service
+wsl @dc ps menu-service
+wsl @dc up -d --no-build --no-deps --scale menu-service=2 menu-service
+wsl @dc ps menu-service
+
+7. 现场要求重新测试或构建时使用。先做 Maven 测试，构建演示标签不会替换正在运行的容器。
+$env:JAVA_HOME='C:\Users\29492\DevTools\jdk25-extract\jdk-25.0.4.1+1'
+$env:TEMP='D:\Xiaoman\cache'
+$env:TMP=$env:TEMP
+mvn -o -B "-Dmaven.repo.local=D:/Xiaoman/cache/m2" -f services/order-service/pom.xml test
+mvn -o -B "-Dmaven.repo.local=D:/Xiaoman/cache/m2" -f services/gateway-service/pom.xml package
+wsl -d Ubuntu24 -u root -- docker build -t xiaoman-gateway:demo -f services/gateway-service/Dockerfile.runtime services/gateway-service
+
+8. 老师要求重新加载网关代码时，先确认第 7 组 package 和 build 成功。使用当前 Compose v2.10.2 的镜像名。只重建网关，等待就绪后刷新。
+wsl -d Ubuntu24 -u root -- docker tag xiaoman-gateway:demo food13_gateway-service:latest
+wsl @dc up -d --no-deps --no-build --force-recreate gateway-service
+curl.exe --noproxy "*" http://127.0.0.1:8080/actuator/health
+
+9. 当天首次启动，助手未打开时可以直接运行。脚本内容见第 5 组，等待依赖就绪后按容器名称启动。验收完成后如需停止，用最后一行，不要删卷。
+wsl -d Ubuntu24 -u root -- bash /mnt/d/Xiaoman/project/scripts/start-wsl.sh
+# 验收结束后才执行，并先定义第 6 组的 $dc
+# wsl @dc stop

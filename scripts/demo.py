@@ -26,23 +26,22 @@ def ready():
     try:
         targets = get(prom + '/api/v1/targets')['data']['activeTargets']
         jobs = {t['labels']['job'] for t in targets if t['health'] == 'up'}
-        return (len(jobs) >= 4 and get(base+'actuator/health')['status'] == 'UP'
+        return (len(jobs) >= 4 and sum(t["health"]=="up" for t in targets) >= 5 and get(base+'actuator/health')['status'] == 'UP'
                 and isinstance(get(base+'api/dishes'), list))
     except (OSError, ValueError, KeyError):
         return False
 
 
 if not check_only and not ready():
-    print('正在启动 Docker 和已有的食堂服务，请稍候…')
-    subprocess.run(['docker', 'desktop', 'start'], check=True)
-    subprocess.run(['docker','compose','-p','food13','-f','compose.yaml','-f','compose.prebuilt.yaml',
-                    '-f','compose.monitoring.yaml','start'],check=True)
+    print('正在启动 D 盘 Ubuntu24 的食堂容器，请稍候…')
+    subprocess.run(['wsl.exe','-d','Ubuntu24','-u','root','--','bash',
+                    '/mnt/d/Xiaoman/project/scripts/start-wsl.sh'],check=True)
 for _ in range(50):
     if ready():
         break
     time.sleep(2)
 else:
-    sys.exit('服务未就绪，请检查 Docker Desktop。首次部署见 docs/monitoring.md。')
+    sys.exit('服务未就绪，请检查 Ubuntu24 的 Docker 引擎。首次部署见 docs/monitoring.md。')
 keys = {'1':'AUTH_USER_PASSWORD', '2':'AUTH_ADMIN_PASSWORD', '3':'GRAFANA_PASSWORD'}
 if not all(env.get(key) for key in keys.values()):
     sys.exit('请检查本地 .env 的三个演示密码。')
