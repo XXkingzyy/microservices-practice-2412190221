@@ -1,3 +1,41 @@
+# 小满食堂：四服务、四独立 MySQL
+
+顾客与登录、菜单、订单、订单通知是四个业务服务。订单服务向 RabbitMQ 发布事件；通知服务异步消费，写入自己的 `notificationdb`，并按事件和订单去重。历史查询路径保持不变：`GET /api/customers/{customerId}/order-notifications/{orderId}`，仍需登录。
+
+| 业务 | 独立数据库容器 | 数据库 |
+| --- | --- | --- |
+| 顾客 | mysql-user | userdb |
+| 菜单 | mysql-menu | menudb |
+| 订单 | mysql-order | orderdb |
+| 通知 | mysql-notification | notificationdb |
+
+四台 MySQL 各有独立容器、业务账号和数据卷。通知服务生产运行使用 MySQL，H2 仅用于单元测试。网关统一入口，菜单部署两个实例并经 Nacos 发现。
+
+## 从干净目录运行（Linux / WSL）
+需要 Docker Compose v2、Python 3。本启动方式从源码构建；若自己用 JDK 25 / Maven 先构建各模块 JAR，也可加上 `compose.prebuilt.yaml` 使用预构建模式。
+
+```bash
+python3 scripts/prepare-four-service-env.py # 仅首次，无 .env 时生成随机密码
+bash scripts/start-wsl.sh
+```
+
+网关默认为 http://127.0.0.1:38081；Nacos 38848、Prometheus 39091、Grafana 33001、Zipkin 39411。现有卷必须使用其原凭据，不要重新生成 .env。不要提交该文件。
+
+```bash
+export COMPOSE_PROJECT_NAME=foodfourlab COMPOSE_FILE=compose.yaml:compose.monitoring.yaml
+bash scripts/db-instance-test.sh
+# 以下会创建测试记录，仅在隔离验收环境执行
+python3 scripts/monitoring-test.py
+# 停止本项目但保留数据卷
+docker compose stop
+```
+
+完整验收包括：四库身份及独立卷、网关登录及权限、下单到通知、管理员确认和完成、六个 Prometheus 抓取目标（含两个菜单实例）、Grafana 和 Zipkin 消息链路。不要把启动新项目当作数据迁移：已有三服务运行环境若要切换，应先停止写入并备份，再将旧用户库通知表导入新通知库，迁移前后核对完整数据及独立库身份，旧卷留作恢复。此公开仓库不含运行数据。
+
+---
+
+下面是历次课程作业记录；旧周次端口、三库架构及命令只适用于对应版本。
+
 > **当前验收版为三个独立 MySQL 实例。** 从 D:\Xiaoman\启动三实例.cmd 打开，网关 http://127.0.0.1:18081/。见 [三实例验收说明](docs/三实例验收说明.md)。以下涉及旧架构或 8080 的历史命令不作为当前入口。
 
 **本次验收请先看[运行说明与依赖版本](docs/验收运行说明.md)和[现场原始命令](docs/现场原始命令.txt)。下方各周记录保留历史部署方式。**

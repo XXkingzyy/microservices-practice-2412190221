@@ -3,6 +3,10 @@ services:
     build:
       context: ./services/gateway-service
       dockerfile: Dockerfile.runtime
+  notification-service:
+    build:
+      context: ./services/notification-service
+      dockerfile: Dockerfile.runtime
   user-service:
     build:
       context: ./services/user-service

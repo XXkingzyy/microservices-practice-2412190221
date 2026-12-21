@@ -21,6 +21,11 @@ spring:
       server:
         webflux:
           routes:
+            - id: notification-service
+              order: -2
+              uri: ${NOTIFICATION_SERVICE_URL:http://notification-service:8084}
+              predicates:
+                - Path=/api/customers/{ownerId}/order-notifications/{recordId}
             - id: user-service
               uri: ${USER_SERVICE_URL:http://user-service:8081}
               predicates:

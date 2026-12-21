@@ -14,11 +14,11 @@ root = Path(__file__).resolve().parents[1]
 cfg = dict(line.split('=', 1) for line in (root / '.env').read_text(encoding='utf-8-sig').splitlines()
            if '=' in line and not line.lstrip().startswith('#'))
 cfg.update(os.environ)
-gateway = 'http://127.0.0.1:' + (cfg.get('FOOD_GATEWAY_PORT') or '18081')
-prom = 'http://127.0.0.1:' + (cfg.get('PROMETHEUS_PORT') or '29090')
-grafana = 'http://127.0.0.1:' + (cfg.get('GRAFANA_PORT') or '23000')
-zipkin = 'http://127.0.0.1:' + (cfg.get('FOOD_ZIPKIN_PORT') or '19411')
-services = {'gateway-service', 'order-service', 'menu-service', 'user-service'}
+gateway = 'http://127.0.0.1:' + (cfg.get('FOOD_GATEWAY_PORT') or '38081')
+prom = 'http://127.0.0.1:' + (cfg.get('PROMETHEUS_PORT') or '39091')
+grafana = 'http://127.0.0.1:' + (cfg.get('GRAFANA_PORT') or '33001')
+zipkin = 'http://127.0.0.1:' + (cfg.get('FOOD_ZIPKIN_PORT') or '39411')
+services = {'gateway-service', 'order-service', 'menu-service', 'user-service', 'notification-service'}
 
 
 def fetch(url, body=None, **headers):
@@ -120,8 +120,8 @@ for metric, start in zip(metrics, before):
 def complete_trace():
     rows = fetch(zipkin + '/api/v2/trace/' + trace)
     endpoints = {(s.get('kind'), s.get('localEndpoint', {}).get('serviceName')) for s in rows}
-    expected = {('SERVER', service) for service in services}
-    expected.update({('PRODUCER', 'order-service'), ('CONSUMER', 'user-service')})
+    expected = {('SERVER', service) for service in services - {'notification-service'}}
+    expected.update({('PRODUCER', 'order-service'), ('CONSUMER', 'notification-service')})
     return rows if expected <= endpoints else None
 
 

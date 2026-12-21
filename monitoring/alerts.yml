@@ -2,7 +2,7 @@ groups:
   - name: food
     rules:
       - alert: FoodServiceDown
-        expr: up{job=~"(gateway|order|menu|user)-service"} == 0 or absent(up{job="menu-service"}) or absent(up{job="order-service"}) or absent(up{job="user-service"}) or absent(up{job="gateway-service"})
+        expr: up{job=~"(gateway|order|menu|user|notification)-service"} == 0 or absent(up{job="menu-service"}) or absent(up{job="order-service"}) or absent(up{job="user-service"}) or absent(up{job="gateway-service"}) or absent(up{job="notification-service"})
         for: 1m
         labels: {severity: critical}
         annotations:
